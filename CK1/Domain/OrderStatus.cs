@@ -1,4 +1,4 @@
-﻿namespace RiceStoreOOP.Domain
+﻿namespace MusicStoreOOP.Domain
 {
     public enum OrderStatus
     {

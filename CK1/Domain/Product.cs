@@ -1,44 +1,44 @@
 ﻿using System;
 
-namespace RiceStoreOOP.Domain
+namespace MusicStoreOOP.Domain
 {
     /// <summary>
-    /// Sản phẩm gạo.
+    /// Sản phẩm nhạc cụ.
     /// </summary>
     public class Product
     {
-        public string Id { get; }
-        public string Name { get; }
-        public RiceCategory Category { get; }
-        public string Origin { get; }
-        public decimal UnitPrice { get; } // VND per kg (demo)
-        public int StockKg { get; private set; }
+        public string Ma { get; }
+        public string Ten { get; }
+        public InstrumentCategory Loai { get; }
+        public string ThuongHieu { get; }
+        public decimal DonGia { get; } // VND per unit (demo)
+        public int TonKho { get; private set; }
 
-        public Product(string id, string name, RiceCategory category, string origin, decimal unitPrice, int stockKg)
+        public Product(string ma, string ten, InstrumentCategory loai, string thuongHieu, decimal donGia, int tonKho)
         {
-            if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException(nameof(id));
-            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException(nameof(name));
-            if (unitPrice < 0) throw new ArgumentOutOfRangeException(nameof(unitPrice));
-            if (stockKg < 0) throw new ArgumentOutOfRangeException(nameof(stockKg));
+            if (string.IsNullOrWhiteSpace(ma)) throw new ArgumentException(nameof(ma));
+            if (string.IsNullOrWhiteSpace(ten)) throw new ArgumentException(nameof(ten));
+            if (donGia < 0) throw new ArgumentOutOfRangeException(nameof(donGia));
+            if (tonKho < 0) throw new ArgumentOutOfRangeException(nameof(tonKho));
 
-            Id = id;
-            Name = name;
-            Category = category;
-            Origin = origin;
-            UnitPrice = unitPrice;
-            StockKg = stockKg;
+            Ma = ma;
+            Ten = ten;
+            Loai = loai;
+            ThuongHieu = thuongHieu;
+            DonGia = donGia;
+            TonKho = tonKho;
         }
 
-        public void DecreaseStock(int kg)
+        public void GiamTonKho(int soLuong)
         {
-            if (kg <= 0) throw new ArgumentOutOfRangeException(nameof(kg));
-            if (StockKg < kg) throw new InvalidOperationException("Not enough stock.");
-            StockKg -= kg;
+            if (soLuong <= 0) throw new ArgumentOutOfRangeException(nameof(soLuong));
+            if (TonKho < soLuong) throw new InvalidOperationException("Not enough stock.");
+            TonKho -= soLuong;
         }
 
         public override string ToString()
         {
-            return $"{Id} | {Name} | {Category} | {Origin} | {UnitPrice:n0} đ/kg | stock={StockKg}kg";
+            return $"{Ma} | {Ten} | {Loai} | {ThuongHieu} | {DonGia:n0} đ/cái | stock={TonKho} cái";
         }
     }
 }

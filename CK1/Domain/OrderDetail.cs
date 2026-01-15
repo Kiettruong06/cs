@@ -1,32 +1,32 @@
 ﻿using System;
 
-namespace RiceStoreOOP.Domain
+namespace MusicStoreOOP.Domain
 {
     /// <summary>
-    /// Chi tiết đơn hàng: 1 sản phẩm + số kg.
+    /// Chi tiết đơn hàng: 1 sản phẩm + số lượng.
     /// </summary>
     public class OrderDetail
     {
-        public Product Product { get; }
-        public int QuantityKg { get; private set; }
+        public Product NhacCu { get; }
+        public int SoLuong { get; private set; }
 
-        public OrderDetail(Product product, int quantityKg)
+        public OrderDetail(Product nhacCu, int soLuong)
         {
-            Product = product ?? throw new ArgumentNullException(nameof(product));
-            SetQuantity(quantityKg);
+            NhacCu = nhacCu ?? throw new ArgumentNullException(nameof(nhacCu));
+            SetQuantity(soLuong);
         }
 
-        public void SetQuantity(int quantityKg)
+        public void SetQuantity(int soLuong)
         {
-            if (quantityKg <= 0) throw new ArgumentOutOfRangeException(nameof(quantityKg));
-            QuantityKg = quantityKg;
+            if (soLuong <= 0) throw new ArgumentOutOfRangeException(nameof(soLuong));
+            SoLuong = soLuong;
         }
 
-        public decimal LineTotal => Product.UnitPrice * QuantityKg;
+        public decimal ThanhTien => NhacCu.DonGia * SoLuong;
 
         public override string ToString()
         {
-            return $"{Product.Name} x {QuantityKg}kg = {LineTotal:n0} đ";
+            return $"{NhacCu.Ten} x {SoLuong} cái = {ThanhTien:n0} đ";
         }
     }
 }

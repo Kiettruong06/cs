@@ -1,11 +1,11 @@
 ﻿using System;
-using RiceStoreOOP.Domain;
+using MusicStoreOOP.Domain;
 
-namespace RiceStoreOOP.Services
+namespace MusicStoreOOP.Services
 {
     public class OrderCreatedEventArgs : EventArgs
     {
-        public Order Order { get; }
-        public OrderCreatedEventArgs(Order order) { Order = order; }
+        public Order DonHang { get; }
+        public OrderCreatedEventArgs(Order donHang) { DonHang = donHang; }
     }
 }
