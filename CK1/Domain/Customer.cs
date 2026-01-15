@@ -1,7 +1,7 @@
 ﻿using System;
-using RiceStoreOOP.Core;
+using MusicStoreOOP.Core;
 
-namespace RiceStoreOOP.Domain
+namespace MusicStoreOOP.Domain
 {
     /// <summary>
     /// Trừu tượng hóa khách hàng: lớp abstract.
@@ -9,22 +9,22 @@ namespace RiceStoreOOP.Domain
     /// </summary>
     public abstract class Customer : IDiscountable
     {
-        public string Id { get; }
-        public string FullName { get; }
+        public string Ma { get; }
+        public string HoTen { get; }
 
-        protected Customer(string id, string fullName)
+        protected Customer(string ma, string hoTen)
         {
-            if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException(nameof(id));
-            if (string.IsNullOrWhiteSpace(fullName)) throw new ArgumentException(nameof(fullName));
-            Id = id;
-            FullName = fullName;
+            if (string.IsNullOrWhiteSpace(ma)) throw new ArgumentException(nameof(ma));
+            if (string.IsNullOrWhiteSpace(hoTen)) throw new ArgumentException(nameof(hoTen));
+            Ma = ma;
+            HoTen = hoTen;
         }
 
-        public abstract decimal GetDiscountAmount(decimal amountBeforeDiscount);
+        public abstract decimal GetDiscountAmount(decimal tienTruocGiamGia);
 
         public override string ToString()
         {
-            return $"{Id} - {FullName} ({GetType().Name})";
+            return $"{Ma} - {HoTen} ({GetType().Name})";
         }
     }
 }

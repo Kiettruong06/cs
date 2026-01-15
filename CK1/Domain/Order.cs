@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using RiceStoreOOP.Core;
+using MusicStoreOOP.Core;
 
-namespace RiceStoreOOP.Domain
+namespace MusicStoreOOP.Domain
 {
     /// <summary>
     /// Đơn hàng: chứa chi tiết; tính tiền; trạng thái.
@@ -12,102 +12,102 @@ namespace RiceStoreOOP.Domain
     /// </summary>
     public class Order : IPrintable
     {
-        public string Id { get; }
-        public Customer Customer { get; }
-        public DateTime CreatedAt { get; }
-        public OrderStatus Status { get; private set; }
+        public string Ma { get; }
+        public Customer KhachHang { get; }
+        public DateTime NgayTao { get; }
+        public OrderStatus TrangThai { get; private set; }
 
-        public IReadOnlyList<OrderDetail> Details => _details;
-        private readonly List<OrderDetail> _details = new List<OrderDetail>();
+        public IReadOnlyList<OrderDetail> ChiTiet => _chiTiet;
+        private readonly List<OrderDetail> _chiTiet = new List<OrderDetail>();
 
         public const decimal VatRate = 0.10m; // 10% VAT demo
 
-        public Order(string id, Customer customer, DateTime createdAt)
+        public Order(string ma, Customer khachHang, DateTime ngayTao)
         {
-            if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException(nameof(id));
-            Id = id;
-            Customer = customer ?? throw new ArgumentNullException(nameof(customer));
-            CreatedAt = createdAt;
-            Status = OrderStatus.New;
+            if (string.IsNullOrWhiteSpace(ma)) throw new ArgumentException(nameof(ma));
+            Ma = ma;
+            KhachHang = khachHang ?? throw new ArgumentNullException(nameof(khachHang));
+            NgayTao = ngayTao;
+            TrangThai = OrderStatus.New;
         }
 
-        public void AddItem(Product product, int quantityKg)
+        public void AddItem(Product nhacCu, int soLuong)
         {
             EnsureEditable();
 
-            var existing = _details.FirstOrDefault(d => d.Product.Id == product.Id);
+            var existing = _chiTiet.FirstOrDefault(d => d.NhacCu.Ma == nhacCu.Ma);
             if (existing != null)
             {
-                existing.SetQuantity(existing.QuantityKg + quantityKg);
+                existing.SetQuantity(existing.SoLuong + soLuong);
             }
             else
             {
-                _details.Add(new OrderDetail(product, quantityKg));
+                _chiTiet.Add(new OrderDetail(nhacCu, soLuong));
             }
         }
 
-        public void RemoveItem(string productId)
+        public void RemoveItem(string maNhacCu)
         {
             EnsureEditable();
-            _details.RemoveAll(d => d.Product.Id == productId);
+            _chiTiet.RemoveAll(d => d.NhacCu.Ma == maNhacCu);
         }
 
-        public void UpdateQuantity(string productId, int newQuantityKg)
+        public void UpdateQuantity(string maNhacCu, int soLuongMoi)
         {
             EnsureEditable();
-            var d = _details.FirstOrDefault(x => x.Product.Id == productId);
+            var d = _chiTiet.FirstOrDefault(x => x.NhacCu.Ma == maNhacCu);
             if (d == null) throw new ArgumentException("Product not found in order.");
-            d.SetQuantity(newQuantityKg);
+            d.SetQuantity(soLuongMoi);
         }
 
-        public decimal Subtotal => _details.Sum(d => d.LineTotal);
+        public decimal TamTinh => _chiTiet.Sum(d => d.ThanhTien);
 
         /// <summary>
         /// Giảm giá: gọi đa hình theo loại khách hàng (override).
         /// </summary>
-        public decimal Discount => Customer.GetDiscountAmount(Subtotal);
+        public decimal GiamGia => KhachHang.GetDiscountAmount(TamTinh);
 
-        public decimal Vat => Math.Round((Subtotal - Discount) * VatRate, 0);
+        public decimal ThueVAT => Math.Round((TamTinh - GiamGia) * VatRate, 0);
 
-        public decimal Total => Math.Max(0, Subtotal - Discount + Vat);
+        public decimal TongCong => Math.Max(0, TamTinh - GiamGia + ThueVAT);
 
         public void Pay()
         {
-            if (Status == OrderStatus.Cancelled) throw new InvalidOperationException("Cannot pay cancelled order.");
-            if (Status == OrderStatus.Paid) throw new InvalidOperationException("Order already paid.");
-            if (_details.Count == 0) throw new InvalidOperationException("Empty order cannot be paid.");
-            Status = OrderStatus.Paid;
+            if (TrangThai == OrderStatus.Cancelled) throw new InvalidOperationException("Cannot pay cancelled order.");
+            if (TrangThai == OrderStatus.Paid) throw new InvalidOperationException("Order already paid.");
+            if (_chiTiet.Count == 0) throw new InvalidOperationException("Empty order cannot be paid.");
+            TrangThai = OrderStatus.Paid;
         }
 
         public void Cancel()
         {
-            if (Status == OrderStatus.Paid) throw new InvalidOperationException("Cannot cancel paid order.");
-            Status = OrderStatus.Cancelled;
+            if (TrangThai == OrderStatus.Paid) throw new InvalidOperationException("Cannot cancel paid order.");
+            TrangThai = OrderStatus.Cancelled;
         }
 
         public string Print()
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"====== INVOICE {Id} ======");
-            sb.AppendLine($"Customer : {Customer}");
-            sb.AppendLine($"Created : {CreatedAt:yyyy-MM-dd HH:mm}");
-            sb.AppendLine($"Status : {Status}");
+            sb.AppendLine($"====== INVOICE {Ma} ======");
+            sb.AppendLine($"Customer : {KhachHang}");
+            sb.AppendLine($"Created : {NgayTao:yyyy-MM-dd HH:mm}");
+            sb.AppendLine($"Status : {TrangThai}");
             sb.AppendLine("---- Items ----");
-            foreach (var d in _details)
+            foreach (var d in _chiTiet)
             {
-                sb.AppendLine($"- {d.Product.Name} | {d.QuantityKg}kg | {d.Product.UnitPrice:n0} đ/kg | {d.LineTotal:n0} đ");
+                sb.AppendLine($"- {d.NhacCu.Ten} | {d.SoLuong} cái | {d.NhacCu.DonGia:n0} đ/cái | {d.ThanhTien:n0} đ");
             }
-            sb.AppendLine($"Subtotal : {Subtotal:n0} đ");
-            sb.AppendLine($"Discount : -{Discount:n0} đ");
-            sb.AppendLine($"VAT (10%): {Vat:n0} đ");
-            sb.AppendLine($"TOTAL : {Total:n0} đ");
+            sb.AppendLine($"Subtotal : {TamTinh:n0} đ");
+            sb.AppendLine($"Discount : -{GiamGia:n0} đ");
+            sb.AppendLine($"VAT (10%): {ThueVAT:n0} đ");
+            sb.AppendLine($"TOTAL : {TongCong:n0} đ");
             sb.AppendLine("==========================");
             return sb.ToString();
         }
 
         private void EnsureEditable()
         {
-            if (Status != OrderStatus.New)
+            if (TrangThai != OrderStatus.New)
                 throw new InvalidOperationException("Order is not editable when status is not New.");
         }
     }

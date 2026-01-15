@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Linq;
-using RiceStoreOOP.Domain;
-using RiceStoreOOP.Services;
+using MusicStoreOOP.Domain;
+using MusicStoreOOP.Services;
 
-namespace RiceStoreOOP
+namespace MusicStoreOOP
 {
     internal class Program
     {
@@ -15,79 +15,79 @@ namespace RiceStoreOOP
             sales.Log += msg => Console.WriteLine(msg);
             sales.OrderCreated += (sender, e) =>
             {
-                Console.WriteLine($"[EVENT] OrderCreated: {e.Order.Id} for customer {e.Order.Customer.Id}");
+                Console.WriteLine($"[EVENT] OrderCreated: {e.DonHang.Ma} for customer {e.DonHang.KhachHang.Ma}");
             };
             sales.OrderPaid += (sender, e) =>
             {
-                Console.WriteLine($"[EVENT] OrderPaid: {e.Order.Id} total={e.Order.Total:n0} đ");
+                Console.WriteLine($"[EVENT] OrderPaid: {e.DonHang.Ma} total={e.DonHang.TongCong:n0} đ");
             };
 
             // ====== Seed data in Main() ======
             // Customers (>=4, 2 loại)
-            var c1 = new WalkInCustomer("C001", "Khach Vang Lai 1");
-            var c2 = new WalkInCustomer("C002", "Khach Vang Lai 2");
-            var c3 = new StoreCustomer("M001", "Nguyen Minh Dao", "Gold", 150);
-            var c4 = new StoreCustomer("M002", "Cao Hong Anh", "VIP", 220);
+            var kh1 = new WalkInCustomer("C001", "Khach Vang Lai 1");
+            var kh2 = new WalkInCustomer("C002", "Khach Vang Lai 2");
+            var kh3 = new StoreCustomer("M001", "Nguyen Minh Dao", "Gold", 150);
+            var kh4 = new StoreCustomer("M002", "Cao Hong Anh", "VIP", 220);
 
-            sales.Customers.AddRange(new Customer[] { c1, c2, c3, c4 });
+            sales.DsKhachHang.AddRange(new Customer[] { kh1, kh2, kh3, kh4 });
 
-            // Products (>=6)
-            var p1 = new Product("R01", "Gao ST25", RiceCategory.ST, "Soc Trang", 38000m, 300);
-            var p2 = new Product("R02", "Gao Thom Jasmine", RiceCategory.Jasmine, "An Giang", 32000m, 200);
-            var p3 = new Product("R03", "Gao Lut", RiceCategory.Brown, "Lam Dong", 45000m, 150);
-            var p4 = new Product("R04", "Gao Nep", RiceCategory.Sticky, "Dong Thap", 36000m, 120);
-            var p5 = new Product("R05", "Gao Tam", RiceCategory.Broken, "Tien Giang", 24000m, 500);
-            var p6 = new Product("R06", "Gao Thom", RiceCategory.Aromatic, "Can Tho", 30000m, 250);
+            // Products (>=6) - nhạc cụ
+            var nc1 = new Product("NC01", "Guitar Acoustic Yamaha", InstrumentCategory.Guitar, "Yamaha", 3800000m, 50);
+            var nc2 = new Product("NC02", "Piano Casio", InstrumentCategory.Piano, "Casio", 5500000m, 30);
+            var nc3 = new Product("NC03", "Bo Trong Jazz", InstrumentCategory.Drums, "Pearl", 12000000m, 15);
+            var nc4 = new Product("NC04", "Violin Co Dien", InstrumentCategory.Violin, "Stentor", 4200000m, 25);
+            var nc5 = new Product("NC05", "Sao Truc", InstrumentCategory.Flute, "Viet Nam", 150000m, 100);
+            var nc6 = new Product("NC06", "Saxophone Alto", InstrumentCategory.Saxophone, "Selmer", 8500000m, 20);
 
-            sales.Products.AddRange(new[] { p1, p2, p3, p4, p5, p6 });
+            sales.DsNhacCu.AddRange(new[] { nc1, nc2, nc3, nc4, nc5, nc6 });
 
             // ====== Create orders (>=4, each >=2 details) ======
-            var o1 = sales.CreateOrder(c1, new DateTime(2025, 12, 27, 9, 10, 0));
-            o1.AddItem(p1, 5);
-            o1.AddItem(p5, 10);
+            var dh1 = sales.CreateOrder(kh1, new DateTime(2025, 12, 27, 9, 10, 0));
+            dh1.AddItem(nc1, 2);  // 2 cái guitar
+            dh1.AddItem(nc5, 5);  // 5 cái sáo
 
-            var o2 = sales.CreateOrder(c3, new DateTime(2025, 12, 27, 10, 30, 0));
-            o2.AddItem(p2, 10);
-            o2.AddItem(p6, 5);
-            o2.AddItem(p3, 2);
+            var dh2 = sales.CreateOrder(kh3, new DateTime(2025, 12, 27, 10, 30, 0));
+            dh2.AddItem(nc2, 1);  // 1 cái piano
+            dh2.AddItem(nc6, 1);  // 1 cái saxophone
+            dh2.AddItem(nc3, 1);  // 1 bộ trống
 
-            var o3 = sales.CreateOrder(c4, new DateTime(2025, 12, 27, 14, 0, 0));
-            o3.AddItem(p1, 20);
-            o3.AddItem(p4, 5);
+            var dh3 = sales.CreateOrder(kh4, new DateTime(2025, 12, 27, 14, 0, 0));
+            dh3.AddItem(nc1, 3);  // 3 cái guitar
+            dh3.AddItem(nc4, 2);  // 2 cái violin
 
-            var o4 = sales.CreateOrder(c2, new DateTime(2025, 12, 27, 15, 20, 0));
-            o4.AddItem(p5, 25);
-            o4.AddItem(p6, 10);
+            var dh4 = sales.CreateOrder(kh2, new DateTime(2025, 12, 27, 15, 20, 0));
+            dh4.AddItem(nc5, 10); // 10 cái sáo
+            dh4.AddItem(nc6, 2);  // 2 cái saxophone
 
-            // Make o4 cancelled
-            sales.CancelOrder(o4);
+            // Make dh4 cancelled
+            sales.CancelOrder(dh4);
 
             // Pay some orders
-            sales.PayOrder(o1);
-            sales.PayOrder(o2);
-            sales.PayOrder(o3);
+            sales.PayOrder(dh1);
+            sales.PayOrder(dh2);
+            sales.PayOrder(dh3);
 
             // Print an invoice
             Console.WriteLine();
-            Console.WriteLine(o2.Print());
+            Console.WriteLine(dh2.Print());
 
             // ====== LINQ queries outputs ======
             Console.WriteLine("\n====== LINQ 1: Orders by status (Paid) - lambda ======");
             foreach (var o in sales.OrdersByStatus(OrderStatus.Paid))
             {
-                Console.WriteLine($"- {o.Id} | {o.Customer.Id} | {o.Total:n0} đ");
+                Console.WriteLine($"- {o.Ma} | {o.KhachHang.Ma} | {o.TongCong:n0} đ");
             }
 
             Console.WriteLine("\n====== LINQ 2: Total revenue (Paid) - lambda ======");
             Console.WriteLine($"Total revenue = {sales.TotalRevenuePaid():n0} đ");
 
-            Console.WriteLine("\n====== LINQ 3: Top 3 products by kg - lambda ======");
-            foreach (var x in sales.TopProductsByKg(3))
-                Console.WriteLine($"- {x.ProductName} : {x.TotalKg} kg");
+            Console.WriteLine("\n====== LINQ 3: Top 3 products by quantity - lambda ======");
+            foreach (var x in sales.TopProductsByQuantity(3))
+                Console.WriteLine($"- {x.ProductName} : {x.TotalQuantity} cái");
 
-            Console.WriteLine("\n====== LINQ 4: Customers spent > 1,500,000 - lambda ======");
-            foreach (var x in sales.CustomersSpentMoreThan(1_500_000m))
-                Console.WriteLine($"- {x.Customer.Id} | {x.Customer.FullName} | spent={x.TotalSpent:n0} đ");
+            Console.WriteLine("\n====== LINQ 4: Customers spent > 15,000,000 - lambda ======");
+            foreach (var x in sales.CustomersSpentMoreThan(15_000_000m))
+                Console.WriteLine($"- {x.Customer.Ma} | {x.Customer.HoTen} | spent={x.TotalSpent:n0} đ");
 
             Console.WriteLine("\n====== LINQ 5: Revenue by customer type - lambda ======");
             foreach (var x in sales.RevenueByCustomerType())
@@ -95,17 +95,17 @@ namespace RiceStoreOOP
 
             Console.WriteLine("\n====== LINQ 6: Detail sales report - query expression ======");
             foreach (var r in sales.DetailSalesReport_QueryExpression().Take(10))
-                Console.WriteLine($"- {r.OrderId} | {r.CustomerId} | {r.ProductId} | {r.ProductName} | {r.Kg}kg | {r.LineTotal:n0} đ");
+                Console.WriteLine($"- {r.OrderId} | {r.CustomerId} | {r.ProductId} | {r.ProductName} | {r.Quantity} cái | {r.LineTotal:n0} đ");
 
             // Bonus: query expression example (lọc khách thành viên VIP)
             Console.WriteLine("\n====== BONUS Query Expression: VIP members ======");
             var vipMembers =
-                from c in sales.Customers.All().OfType<StoreCustomer>()
-                where c.Tier.ToUpperInvariant() == "VIP"
+                from c in sales.DsKhachHang.All().OfType<StoreCustomer>()
+                where c.HangThanhVien.ToUpperInvariant() == "VIP"
                 select c;
 
             foreach (var m in vipMembers)
-                Console.WriteLine($"- {m.Id} | {m.FullName} | tier={m.Tier} | points={m.Points}");
+                Console.WriteLine($"- {m.Ma} | {m.HoTen} | tier={m.HangThanhVien} | points={m.Diem}");
 
             Console.WriteLine("\nDone. Press any key to exit...");
             Console.ReadKey();

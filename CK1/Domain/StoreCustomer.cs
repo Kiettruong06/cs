@@ -1,19 +1,19 @@
 ﻿using System;
 
-namespace RiceStoreOOP.Domain
+namespace MusicStoreOOP.Domain
 {
     /// <summary>
     /// Khách của cửa hàng (thành viên): có hạng và điểm, giảm khác nhau.
     /// </summary>
     public class StoreCustomer : Customer
     {
-        public string Tier { get; } // Silver/Gold/VIP (demo)
-        public int Points { get; private set; }
+        public string HangThanhVien { get; } // Silver/Gold/VIP (demo)
+        public int Diem { get; private set; }
 
-        public StoreCustomer(string id, string fullName, string tier, int points) : base(id, fullName)
+        public StoreCustomer(string ma, string hoTen, string hangThanhVien, int diem) : base(ma, hoTen)
         {
-            Tier = string.IsNullOrWhiteSpace(tier) ? "Silver" : tier;
-            Points = Math.Max(0, points);
+            HangThanhVien = string.IsNullOrWhiteSpace(hangThanhVien) ? "Silver" : hangThanhVien;
+            Diem = Math.Max(0, diem);
         }
 
         /// <summary>
@@ -23,23 +23,23 @@ namespace RiceStoreOOP.Domain
         /// - VIP: 12%
         /// - Nếu Points >= 200 thì thêm 1% (bonus)
         /// </summary>
-        public override decimal GetDiscountAmount(decimal amountBeforeDiscount)
+        public override decimal GetDiscountAmount(decimal tienTruocGiamGia)
         {
             decimal rate;
-            switch (Tier.ToUpperInvariant())
+            switch (HangThanhVien.ToUpperInvariant())
             {
                 case "VIP": rate = 0.12m; break;
                 case "GOLD": rate = 0.08m; break;
                 default: rate = 0.05m; break;
             }
 
-            if (Points >= 200) rate += 0.01m;
-            return Math.Round(amountBeforeDiscount * rate, 0);
+            if (Diem >= 200) rate += 0.01m;
+            return Math.Round(tienTruocGiamGia * rate, 0);
         }
 
-        public void AddPoints(int add)
+        public void ThemDiem(int themDiem)
         {
-            if (add > 0) Points += add;
+            if (themDiem > 0) Diem += themDiem;
         }
     }
 }
