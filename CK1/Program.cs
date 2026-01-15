@@ -9,6 +9,16 @@ namespace MusicStoreOOP
     {
         private static void Main(string[] args)
         {
+            // Run validation tests first
+            Console.WriteLine("========================================");
+            Console.WriteLine("   MUSIC INSTRUMENT STORE - Validation");
+            Console.WriteLine("========================================\n");
+            TestValidation.RunTests();
+            
+            Console.WriteLine("\n========================================");
+            Console.WriteLine("   MUSIC INSTRUMENT STORE - Demo");
+            Console.WriteLine("========================================\n");
+            
             var sales = new SalesService();
 
             // ====== Subscribe events (delegate + event) ======
